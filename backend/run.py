@@ -1,3 +1,4 @@
+import os
 import socket
 
 from app import create_app
@@ -12,12 +13,19 @@ def find_free_port(start=5000, end=5099):
     raise RuntimeError("5000-5099端口均被占用")
 
 
+def resolve_port():
+    requested = os.environ.get("ERP_BACKEND_PORT")
+    if requested:
+        return int(requested)
+    return find_free_port()
+
+
 app = create_app()
 
 
 if __name__ == "__main__":
     with app.app_context():
         init_database()
-    port = find_free_port()
+    port = resolve_port()
     print(f"后端服务启动：http://127.0.0.1:{port}")
     app.run(host="127.0.0.1", port=port, debug=False)
